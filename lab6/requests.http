@@ -1,0 +1,97 @@
+@host = http://localhost:3000
+
+### Тест 1 (валідний): пробіли в назві мають зникнути (TrimPipe), 201 Created, є заголовок X-Response-Time
+POST {{host}}/medicines
+Content-Type: application/json
+
+{
+  "title": "   Парацетамол Форте   ",
+  "price": 99.5,
+  "dosageMg": 500,
+  "isPrescriptionRequired": false,
+  "expirationDate": "2028-09-30"
+}
+
+### Тест 2 (заборонене поле): 400, "property hackerField should not exist"
+POST {{host}}/medicines
+Content-Type: application/json
+
+{
+  "title": "Ібупрофен",
+  "price": 120,
+  "dosageMg": 400,
+  "isPrescriptionRequired": false,
+  "expirationDate": "2028-02-15",
+  "hackerField": "malicious"
+}
+
+### Тест 3 (некоректні типи): 400 і уніфікована JSON-структура від GlobalExceptionFilter
+POST {{host}}/medicines
+Content-Type: application/json
+
+{
+  "title": "Нурофен",
+  "price": "abc",
+  "dosageMg": -5,
+  "isPrescriptionRequired": "yes",
+  "expirationDate": "вчора"
+}
+
+### Тест 4 (query-трансформація): limit=5 -> число (дивись лог сервера: typeof: number)
+GET {{host}}/medicines?limit=5
+
+### Додатково: limit не є числом -> 400
+GET {{host}}/medicines?limit=abc
+
+### Додатково: назва з самих пробілів -> після TrimPipe порожня -> 400
+POST {{host}}/medicines
+Content-Type: application/json
+
+{
+  "title": "     ",
+  "price": 10,
+  "dosageMg": 5,
+  "isPrescriptionRequired": true,
+  "expirationDate": "2028-01-01"
+}
+
+### Додатково: спроба підмінити id (mass assignment) -> 400
+POST {{host}}/medicines
+Content-Type: application/json
+
+{
+  "id": "1",
+  "title": "Fake",
+  "price": 1,
+  "dosageMg": 1,
+  "isPrescriptionRequired": true,
+  "expirationDate": "2028-01-01"
+}
+
+### Додатково: PATCH з некоректною ціною -> 400
+PATCH {{host}}/medicines/1
+Content-Type: application/json
+
+{
+  "price": -1
+}
+
+### Додатково: замовлення з некоректними даними -> 400
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "productId": "1",
+  "quantity": 0,
+  "customerEmail": "not-an-email"
+}
+
+### Додатково: замовлення з неіснуючим товаром -> 404 в уніфікованому форматі
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "productId": "zzz",
+  "quantity": 1,
+  "customerEmail": "student@college.edu"
+}
