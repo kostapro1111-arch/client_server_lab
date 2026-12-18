@@ -1,0 +1,50 @@
+@host = http://localhost:3000
+
+### 1. Отримання списку ліків (200 OK + заголовки X-API-Version, X-Service-Status)
+GET {{host}}/medicines
+
+### 2. Пошук за підрядком у назві (без урахування регістру)
+GET {{host}}/medicines?search=ПАРА
+
+### 3. Обмеження кількості записів
+GET {{host}}/medicines?limit=2
+
+### 4. Пошук + limit разом
+GET {{host}}/medicines?search=и&limit=1
+
+### 5. Некоректний limit (400 Bad Request)
+GET {{host}}/medicines?limit=abc
+
+### 6. Успішне отримання існуючого запису (200 OK)
+GET {{host}}/medicines/1
+
+### 7. Неіснуючий запис (404 Not Found)
+GET {{host}}/medicines/99999
+
+### 8. Створення запису (201 Created)
+# @name createMedicine
+POST {{host}}/medicines
+Content-Type: application/json
+
+{
+  "title": "Цитрамон",
+  "price": 45,
+  "dosageMg": 240,
+  "isPrescriptionRequired": false,
+  "expirationDate": "2028-09-30"
+}
+
+### 9. Часткове оновлення створеного запису (PATCH, лише price)
+@createdId = {{createMedicine.response.body.id}}
+PATCH {{host}}/medicines/{{createdId}}
+Content-Type: application/json
+
+{
+  "price": 55
+}
+
+### 10. Видалення (204 No Content)
+DELETE {{host}}/medicines/{{createdId}}
+
+### 11. Повторне видалення (404 Not Found)
+DELETE {{host}}/medicines/{{createdId}}
