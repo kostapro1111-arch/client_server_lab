@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HLS Player — Media Pipeline</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7"></script>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #0f172a; color: #e2e8f0; font-family: system-ui, sans-serif;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 1rem; }
+    video {
+      width: min(720px, 95vw); background: #000; border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+    .meta { margin-top: 12px; font-size: 0.85rem; color: #94a3b8; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h1>🎬 HLS Stream — Media Pipeline (ПР №8)</h1>
+  <video id="video" controls autoplay muted></video>
+  <p class="meta">
+    Маніфест:
+    <a href="/hls/playlist.m3u8">/hls/playlist.m3u8</a>
+  </p>
+  <script>
+    const video = document.getElementById('video');
+    const src = '/hls/playlist.m3u8';
+    if (Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(src);
+      hls.attachMedia(video);
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = src;
+    } else {
+      document.body.insertAdjacentHTML('beforeend', '<p>HLS не підтримується в цьому браузері</p>');
+    }
+  </script>
+</body>
+</html>
