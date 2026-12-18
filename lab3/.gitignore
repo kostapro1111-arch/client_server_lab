@@ -1,0 +1,6 @@
+# Приватні ключі та згенеровані сертифікати не комітимо — вони створюються скриптом generate_certs
+certs/*.key
+certs/*.crt
+certs/*.csr
+certs/*.srl
+bin/
